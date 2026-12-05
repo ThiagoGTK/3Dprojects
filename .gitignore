@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+# Arquivos enviados (privados e públicos) ficam fora do Git
+/storage/*
+!/storage/.gitkeep
