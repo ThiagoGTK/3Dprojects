@@ -72,7 +72,10 @@ async function main() {
   const crId = Object.fromEntries(crs.map((c) => [c.slug, c.id]));
 
   console.log("→ Usuários");
-  const [admin] = await db.insert(s.users).values({ name: "Administrador", email: "admin@forja3d.com.br", passwordHash: await bcrypt.hash("Admin@123", 11), role: "admin" }).returning();
+  // Em produção (site público), defina SEED_ADMIN_PASSWORD para NÃO usar a senha de demonstração,
+  // que está publicada no README e daria acesso ao painel a qualquer pessoa.
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || "Admin@123";
+  const [admin] = await db.insert(s.users).values({ name: "Administrador", email: "admin@forja3d.com.br", passwordHash: await bcrypt.hash(adminPassword, 11), role: "admin" }).returning();
   const [customer] = await db.insert(s.users).values({ name: "Cliente Demonstração", email: "cliente@forja3d.com.br", passwordHash: await bcrypt.hash("Cliente@123", 11), phone: "(11) 99999-0000" }).returning();
   const fakeHash = await bcrypt.hash(`desativado-${Date.now()}`, 6); // contas fictícias sem login possível
   const reviewers = await db
@@ -174,7 +177,7 @@ async function main() {
   await db.insert(s.newsletterSubscribers).values([{ email: "maker@exemplo.com" }, { email: "impressao@exemplo.com" }]);
 
   console.log(`\n✔ Seed concluído!
-  Admin:   admin@forja3d.com.br / Admin@123
+  Admin:   admin@forja3d.com.br / ${process.env.SEED_ADMIN_PASSWORD ? "(senha de SEED_ADMIN_PASSWORD)" : "Admin@123"}
   Cliente: cliente@forja3d.com.br / Cliente@123
   (troque essas senhas antes de publicar o site)`);
   void admin;

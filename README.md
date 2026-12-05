@@ -74,7 +74,8 @@ Cupons de demonstração: `BEMVINDO10` (10%), `MAKER20` (20% acima de R$ 50), `D
 | `npm run typecheck` | Verificação de tipos TypeScript |
 | `npm run db:generate` | Gera nova migração SQL após alterar `src/db/schema.ts` |
 | `npm run db:migrate` | Aplica as migrações (`/drizzle`) |
-| `npm run db:seed` | Popula dados de demonstração (só em banco vazio; `-- --reset` apaga tudo e recria) |
+| `npm run db:seed` | Popula dados de demonstração (só em banco vazio; `-- --reset` apaga tudo e recria; senha do admin via `SEED_ADMIN_PASSWORD`) |
+| `npm run vercel-build` | Usado pela Vercel: migrações + seed (se vazio) + build |
 | `npm run make-admin -- email` | Torna um usuário administrador |
 | `npm run assets:models` | Regenera imagens/prévias 3D de demonstração (requer Playwright) |
 
@@ -156,12 +157,63 @@ Sem SMTP, os e-mails (boas-vindas, recuperação de senha, confirmação de comp
 
 ---
 
-## 8. Deploy recomendado
+## 8. Publicando na internet (Vercel + Supabase) — passo a passo
 
-- **Vercel** (ou qualquer host Node) + **Supabase** (Postgres + Storage com `STORAGE_DRIVER=s3`).
+Os dois serviços têm plano gratuito. Leva uns 15 minutos. **O banco é criado e preenchido
+automaticamente no primeiro deploy**: o script `vercel-build` roda as migrações, o seed de
+demonstração (só se o banco estiver vazio) e depois o build.
+
+### 8.1 Supabase (banco de dados + arquivos)
+
+1. Crie uma conta em <https://supabase.com> → **New project**. Anote a senha do banco que você definir.
+   Região sugerida: *South America (São Paulo)*.
+2. **Storage → New bucket**, crie dois:
+   - `model-files` → deixe **Public bucket DESMARCADO** (arquivos à venda, privados)
+   - `product-images` → marque **Public bucket** (imagens dos produtos)
+3. **Storage → Settings → S3 Connection** (ou *S3 Access Keys*) → **New access key**.
+   Anote o *Access key ID*, o *Secret access key*, o *Endpoint* e a *Region* mostrados ali.
+4. Botão **Connect** (topo da página do projeto) → aba **ORMs/Connection string** → escolha
+   **Session pooler** e copie a URI. Troque `[YOUR-PASSWORD]` pela senha do passo 1.
+   (Use o *pooler*: a conexão "direta" do Supabase é só IPv6 e a Vercel não alcança.)
+
+### 8.2 Vercel (hospedagem do site)
+
+1. Crie uma conta em <https://vercel.com> entrando **com o GitHub**.
+2. **Add New → Project** → importe o repositório `3Dprojects` (branch `main`). O framework Next.js é detectado sozinho.
+3. Antes de clicar em *Deploy*, abra **Environment Variables** e cole (dá para colar o bloco inteiro):
+
+   ```env
+   DATABASE_URL=<URI do Session pooler, com a senha>
+   STORAGE_DRIVER=s3
+   S3_ENDPOINT=<Endpoint do passo 8.1.3>
+   S3_REGION=<Region do passo 8.1.3>
+   S3_ACCESS_KEY_ID=<Access key ID>
+   S3_SECRET_ACCESS_KEY=<Secret access key>
+   S3_BUCKET_PRIVATE=model-files
+   S3_BUCKET_PUBLIC=product-images
+   S3_PUBLIC_URL=https://<ref>.supabase.co/storage/v1/object/public/product-images
+   SEED_ADMIN_PASSWORD=<uma senha forte só sua para o admin>
+   NEXT_PUBLIC_SITE_NAME=Forja3D
+   ```
+
+   - `<ref>` é o código do projeto que aparece na URL do Supabase (`https://<ref>.supabase.co`).
+   - **`SEED_ADMIN_PASSWORD` é importante:** sem ela o admin usaria a senha de demonstração
+     `Admin@123`, que está publicada neste README — qualquer pessoa entraria no painel.
+4. Clique em **Deploy**. O primeiro deploy demora alguns minutos (gera e envia os 108 arquivos 3D de demonstração).
+5. Copie o endereço gerado (ex.: `https://3dprojects.vercel.app`), crie a variável
+   `NEXT_PUBLIC_SITE_URL` com ele em *Settings → Environment Variables* e faça **Redeploy**
+   (essa URL é usada em e-mails, SEO e no retorno do Mercado Pago).
+
+Pronto: entre com `admin@forja3d.com.br` e a senha que você definiu em `SEED_ADMIN_PASSWORD`.
+Mercado Pago e SMTP são opcionais — configure depois seguindo as seções 5 e 7 (+ Redeploy).
+
+### Observações
+
 - Em hospedagens *serverless* use sempre `STORAGE_DRIVER=s3` (o disco local não é persistente).
-- Defina todas as variáveis do `.env.example` no painel do provedor e rode `npm run db:migrate` uma vez.
+- A Vercel limita o corpo de cada requisição a ~4,5 MB: no plano gratuito, uploads pelo painel admin
+  acima disso falham. Para arquivos 3D maiores, envie direto pelo painel do Supabase Storage ou use outro host Node (Railway, Render, VPS).
 - O limitador de tentativas de login é em memória; com várias instâncias, troque por Redis/Upstash (`src/lib/rate-limit.ts`).
+- Novos deploys **não** apagam nem duplicam dados: o seed só roda com o banco vazio.
 
 ---
 
