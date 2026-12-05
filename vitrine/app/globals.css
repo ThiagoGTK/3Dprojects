@@ -1,0 +1,5 @@
+/* Reaproveita todo o design system da loja e avisa o Tailwind para procurar
+   classes também nos componentes da loja (../src), que ficam fora desta pasta. */
+@import "../../src/app/globals.css";
+@source "../../src";
+@source "..";

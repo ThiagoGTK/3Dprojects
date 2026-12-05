@@ -42,7 +42,7 @@ export async function CatalogView({ searchParams, basePath, fixed = {}, showCate
         <div className="hidden lg:block"><FiltersPanel categories={categories} showCategories={showCategories} /></div>
       </Suspense>
       <div className="min-w-0 flex-1">
-        <div className="mb-5 flex items-center justify-between gap-3">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted">
             <span className="font-semibold text-fg">{result.total}</span> {result.total === 1 ? "modelo encontrado" : "modelos encontrados"}
             {params.q && <> para “<span className="text-fg">{params.q}</span>”</>}

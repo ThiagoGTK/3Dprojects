@@ -8,3 +8,6 @@ next-env.d.ts
 # Arquivos enviados (privados e públicos) ficam fora do Git
 /storage/*
 !/storage/.gitkeep
+
+# Vitrine estática: a pasta public é copiada da raiz no build
+/vitrine/public

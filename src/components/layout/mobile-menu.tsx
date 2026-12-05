@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Menu, X } from "lucide-react";
 import { CategoryIcon } from "@/components/ui/category-icon";
 import { Logo } from "@/components/ui/logo";
@@ -18,7 +19,9 @@ export function MobileMenu({ categories, user }: { categories: Cat[]; user: { na
   return (
     <>
       <button className="btn-ghost -ml-2 p-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Abrir menu"><Menu className="size-5" /></button>
-      {open && (
+      {/* Portal: o menu é desenhado direto no <body>. Dentro do cabeçalho ele ficaria "preso",
+          porque o backdrop-blur do header limita elementos position:fixed à área do próprio header. */}
+      {open && createPortal(
         <div className="fixed inset-0 z-[60] lg:hidden">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 flex w-80 max-w-[85%] flex-col overflow-y-auto border-r border-line bg-surface p-4 animate-fade-up">
@@ -50,7 +53,8 @@ export function MobileMenu({ categories, user }: { categories: Cat[]; user: { na
               ))}
             </nav>
           </aside>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
