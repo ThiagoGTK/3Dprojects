@@ -12,7 +12,9 @@ export function ProductGallery({ images, title, previewUrl }: { images: { url: s
   const [active, setActive] = useState(0);
   const current = images[active];
   return (
-    <div>
+    // min-w-0: dentro do grid da página, sem isto a faixa de miniaturas "estica" a coluna
+    // além da largura da tela no celular (itens de grid não encolhem abaixo do conteúdo).
+    <div className="min-w-0">
       <div className="card relative aspect-[4/3] overflow-hidden">
         {active === -1 && previewUrl ? (
           <ModelViewer url={previewUrl} className="h-full w-full" />

@@ -1,0 +1,53 @@
+# Publica a VITRINE ESTÁTICA no GitHub Pages a cada push na main.
+# Endereço: https://<usuario>.github.io/<repositorio>/
+#
+# Fluxo: instala dependências -> gera o site estático (npm run vitrine:build)
+#        -> envia a pasta vitrine/out para o GitHub Pages.
+# Os dados vêm de vitrine/data/catalog.json (versionado), então não precisa de banco aqui.
+name: Vitrine no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # permite rodar manualmente pela aba Actions
+
+# Permissões mínimas: ler o código e publicar no Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Só um deploy por vez; um push novo cancela o deploy anterior ainda na fila
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Gerar o site estático
+        run: npm run vitrine:build
+        env:
+          # Prefixo das URLs = nome do repositório (ex.: /3Dprojects)
+          VITRINE_BASE_PATH: /${{ github.event.repository.name }}
+          NEXT_TELEMETRY_DISABLED: 1
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: vitrine/out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

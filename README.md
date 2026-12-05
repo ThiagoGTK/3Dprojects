@@ -217,6 +217,35 @@ Mercado Pago e SMTP são opcionais — configure depois seguindo as seções 5 e
 
 ---
 
+### 8.3 Vitrine estática no GitHub Pages (demonstração)
+
+Além da loja completa, o projeto gera uma **vitrine estática** publicada de graça no GitHub Pages:
+<https://thiagogtk.github.io/3Dprojects/>
+
+O GitHub Pages só serve arquivos estáticos (sem servidor nem banco), então a vitrine mostra a
+parte de navegação da loja: home, catálogo com busca e filtros, categorias, criadores,
+página do produto com visualizador 3D, carrinho com cupons e favoritos (salvos no navegador).
+Login, pagamentos e downloads mostram um aviso de "versão de demonstração": nada é simulado.
+
+Como funciona (pasta `vitrine/`):
+
+- É um segundo app Next.js com `output: "export"`, que **reaproveita os componentes da loja** (`src/`).
+- Os módulos que dependem de servidor são trocados por versões estáticas via `vitrine/tsconfig.json`
+  (`@/lib/queries`, `@/app/actions/engagement`, `@/app/actions/checkout` → `vitrine/shims/`).
+- Os dados vêm de `vitrine/data/catalog.json`, exportado do banco (só dados públicos).
+- O workflow `.github/workflows/vitrine-pages.yml` publica a cada push na `main`.
+
+| Comando | O que faz |
+|---|---|
+| `npm run vitrine:data` | Exporta o catálogo do banco (`DATABASE_URL`) para `vitrine/data/catalog.json` |
+| `npm run vitrine:build` | Gera o site estático em `vitrine/out` |
+| `npm run vitrine:typecheck` | Verificação de tipos da vitrine |
+
+Para testar localmente: `npm run vitrine:build` e sirva a pasta `vitrine/out` no caminho `/3Dprojects`
+(ou gere sem prefixo com `VITRINE_BASE_PATH= npm run vitrine:build` e sirva `vitrine/out` na raiz).
+
+---
+
 ## 9. Estrutura do código
 
 ```

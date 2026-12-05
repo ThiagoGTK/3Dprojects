@@ -1,0 +1,31 @@
+{
+  // TypeScript/aliases da VITRINE (GitHub Pages).
+  // Truque principal: "@/..." aponta para o código da loja (../src), MAS alguns módulos
+  // que dependem de servidor/banco são trocados por versões estáticas ("shims").
+  // Caminhos exatos (sem *) têm prioridade sobre "@/*".
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": false,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [{ "name": "next" }],
+    "paths": {
+      "@/lib/queries": ["./shims/queries.ts"],
+      "@/app/actions/engagement": ["./shims/engagement.ts"],
+      "@/app/actions/checkout": ["./shims/checkout.ts"],
+      "@/*": ["../src/*"],
+      "@vitrine/*": ["./*"]
+    }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules", "out"]
+}
